@@ -121,5 +121,9 @@ function showAllReasons(){allReasons=true;document.getElementById('reasonsHeadin
 function randomCompliment(btn){const c=COMPLIMENTS[Math.floor(Math.random()*COMPLIMENTS.length)];replaceSurprise(btn,c)}function showFavourite(btn){replaceSurprise(btn,FAVOURITE)}function showComfort(btn){replaceSurprise(btn,COMFORT)}function replaceSurprise(btn,msg){const card=btn.parentElement;card.innerHTML='<div class="note-output"></div><button class="again" onclick="resetSurprise(this)">↻</button>';card.querySelector('.note-output').textContent=msg}function resetSurprise(btn){const card=btn.parentElement;const idx=[...card.parentElement.children].indexOf(card);const labels=['✿','♡','☁','✧','💍'];const prompts=['tap for a little compliment','tap to see my favourite moment','tap if you have a difficult day','tap to make a birthday wish','tap to see something i made for you'];card.innerHTML='<button> '+labels[idx]+' </button><p>'+prompts[idx]+'</p>';card.querySelector('button').onclick=[()=>randomCompliment(card.querySelector('button')),()=>showFavourite(card.querySelector('button')),()=>showComfort(card.querySelector('button')),()=>birthdayWish(card.querySelector('button')),()=>showRing()][idx]}
 function birthdayWish(btn){const card=btn.parentElement;card.innerHTML='<p>close your eyes, think of a wish, and write it here ♡</p><textarea placeholder="write your wish..."></textarea><button class="action-btn" onclick="saveWish(this)">save my wish</button><p class="wish-status"></p>'}function saveWish(btn){const val=btn.parentElement.querySelector('textarea').value.trim();btn.parentElement.querySelector('.wish-status').textContent=val?'your wish is yours to keep ♡':'write a little wish first'}
 function showRing(){const view=document.getElementById('ringView');view.classList.toggle('hidden');if(!view.classList.contains('hidden'))view.scrollIntoView({behavior:'smooth',block:'center'})}
-updateLock();
-</script></body></html>
+  updateLock();
+</script>
+
+<script src="./birthday-additions.js"></script>
+</body>
+</html>
