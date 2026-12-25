@@ -211,9 +211,9 @@
         </button>
 
         <div id="secretHints" hidden>
-          <strong>A little treasure hunt ♡</strong>
+          <strong>summaaa</strong>
 
-          <p>There are 15 hidden messages scattered throughout this website.</p>
+          <p>theres 15 message hidden throughout this page</p>
 
           <p>Look carefully through:</p>
 
@@ -226,7 +226,7 @@
             <li>The final letter</li>
           </ul>
 
-          <p>Find all 15 to uncover every little message I've left for you.</p>
+          <p>Find all 15 idk why</p>
 
           <span id="secretHintProgress">0 of 15 discovered ♡</span>
         </div>
