@@ -60,22 +60,22 @@
       {
         icon: "💌",
         title: "Open when you miss me",
-        body: "[Write your personal letter here.]"
+        body: "just know that when i'm not here, i'll still be thinking about you."
       },
       {
         icon: "☁️",
         title: "Open when you're sad",
-        body: "[Write a comforting message here.]"
+        body: "I'll always be there for you no matter what happens"
       },
       {
         icon: "🌙",
         title: "Open when you can't sleep",
-        body: "[Write a little bedtime message here.]"
+        body: "Chichiii lovess u smmmm and you're literally his everythinggg"
       },
       {
         icon: "😂",
         title: "Open when you need a laugh",
-        body: "[Write a funny memory or message here.]"
+        body: "ur chess games are peak broo"
       }
     ];
 
@@ -133,21 +133,21 @@
 
     // Replace these with your actual messages.
     const SECRET_MESSAGES = [
-      "Secret message 1 goes here.",
-      "Secret message 2 goes here.",
-      "Secret message 3 goes here.",
-      "Secret message 4 goes here.",
-      "Secret message 5 goes here.",
-      "Secret message 6 goes here.",
-      "Secret message 7 goes here.",
-      "Secret message 8 goes here.",
-      "Secret message 9 goes here.",
-      "Secret message 10 goes here.",
-      "Secret message 11 goes here.",
-      "Secret message 12 goes here.",
-      "Secret message 13 goes here.",
-      "Secret message 14 goes here.",
-      "Secret message 15 goes here."
+      "ashleshosaurusssssssssssss",
+      "uuuuu soooooooo cutieeeeeeeee",
+      "i loveeeeeeeeeee youuuuuuuuuuuuuuu",
+      "awaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bububububububububuuuuuuuuuu i loveeeeeeee uuuuuuu",
+      "total surface area 🔥🔥",
+      "qat",
+      "cyragg lovesss hiss bubuuuuu",
+      "achuuukuttyyyy is peakestttt",
+      "remember when achu got wet from dihhh 😝😝",
+      "chichiiii lovesss mommyyyyyy",
+      "i wannaaaaaaaaaa makee outt with u againnn",
+      "we're gonnaaa gettt marriedddd somedayyyy",
+      "panda panda panda panda panda pandaaaaaaaaaaaa",
+      "mwah mwah mwah mwah mwahhhhhhhhhhhhh"
     ];
 
     const SECRET_SYMBOLS = [
