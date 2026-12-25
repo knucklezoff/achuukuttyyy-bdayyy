@@ -1,20 +1,16 @@
-/* Birthday website additions:
-   Open when... + Secret messages
-
-   Add this file beside index.html, then include:
-   <script src="./birthday-additions.js"></script>
-   immediately before </body>.
+/* Birthday website additions
+   Open When letters + hidden secret messages
 */
 
 (() => {
   function installBirthdayAdditions() {
-    const menu = document.querySelector("#home .menu");
     const letterPage = document.getElementById("letter");
 
-    if (!menu || !letterPage || document.getElementById("openwhen")) return;
+    if (!letterPage || document.getElementById("openwhen")) return;
 
-    // Add two new homepage tiles before Final Surprise.
-    const letterTile = document.getElementById("letterTile");
+    // -------------------------------
+    // OPEN WHEN LETTERS
+    // -------------------------------
 
     const openTile = document.createElement("button");
     openTile.className = "tile";
@@ -24,22 +20,263 @@
       <h3>Open when...</h3>
       <p>little letters for different moments</p>
     `;
+
     openTile.addEventListener("click", () => showPage("openwhen"));
 
-    const secretTile = document.createElement("button");
-    secretTile.className = "tile";
-    secretTile.type = "button";
-    secretTile.innerHTML = `
-      <span class="emoji">✨</span>
-      <h3>Secret messages</h3>
-      <p>15 little things hidden for you</p>
+    const menu = document.querySelector("#home .menu");
+    const letterTile = document.getElementById("letterTile");
+
+    if (menu && letterTile) {
+      menu.insertBefore(openTile, letterTile);
+    }
+
+    const openPage = document.createElement("section");
+    openPage.id = "openwhen";
+    openPage.className = "page";
+
+    openPage.innerHTML = `
+      <button class="back-btn" type="button"
+        onclick="showPage('home')">← Back</button>
+
+      <div class="page-head">
+        <div class="tiny-label">A little collection of letters</div>
+        <h2>Open when... 💌</h2>
+        <p>some words for some particular moments</p>
+      </div>
+
+      <div class="open-when-grid" id="openWhenGrid"></div>
+
+      <article class="letter hidden" id="openWhenLetter">
+        <button class="back-btn" type="button"
+          onclick="closeWhenLetter()">← All letters</button>
+        <div class="salutation" id="openWhenTitle"></div>
+        <div id="openWhenBody"></div>
+      </article>
     `;
-    secretTile.addEventListener("click", () => showPage("secrets"));
 
-    menu.insertBefore(openTile, letterTile);
-    menu.insertBefore(secretTile, letterTile);
+    letterPage.parentNode.insertBefore(openPage, letterPage);
 
-    // Styling for the new sections.
+    const OPEN_WHEN = [
+      {
+        icon: "💌",
+        title: "Open when you miss me",
+        body: "[Write your personal letter here.]"
+      },
+      {
+        icon: "☁️",
+        title: "Open when you're sad",
+        body: "[Write a comforting message here.]"
+      },
+      {
+        icon: "🌙",
+        title: "Open when you can't sleep",
+        body: "[Write a little bedtime message here.]"
+      },
+      {
+        icon: "😂",
+        title: "Open when you need a laugh",
+        body: "[Write a funny memory or message here.]"
+      }
+    ];
+
+    function renderOpenWhen() {
+      const grid = document.getElementById("openWhenGrid");
+
+      OPEN_WHEN.forEach((item, index) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "envelope-card";
+
+        const icon = document.createElement("span");
+        icon.className = "envelope-icon";
+        icon.textContent = item.icon;
+
+        const title = document.createElement("h3");
+        title.textContent = item.title;
+
+        const hint = document.createElement("p");
+        hint.textContent = "Tap to open ♡";
+
+        card.append(icon, title, hint);
+        card.addEventListener("click", () => openWhenLetter(index));
+
+        grid.appendChild(card);
+      });
+    }
+
+    window.openWhenLetter = function(index) {
+      const item = OPEN_WHEN[index];
+      if (!item) return;
+
+      document.getElementById("openWhenGrid").classList.add("hidden");
+      document.getElementById("openWhenLetter").classList.remove("hidden");
+      document.getElementById("openWhenTitle").textContent = item.title;
+
+      const body = document.getElementById("openWhenBody");
+      body.replaceChildren();
+
+      item.body.split(/\n\s*\n/).forEach(paragraph => {
+        const p = document.createElement("p");
+        p.textContent = paragraph;
+        body.appendChild(p);
+      });
+    };
+
+    window.closeWhenLetter = function() {
+      document.getElementById("openWhenLetter").classList.add("hidden");
+      document.getElementById("openWhenGrid").classList.remove("hidden");
+    };
+
+    // -------------------------------
+    // SECRET MESSAGES
+    // -------------------------------
+
+    // Replace these with your actual messages.
+    const SECRET_MESSAGES = [
+      "Secret message 1 goes here.",
+      "Secret message 2 goes here.",
+      "Secret message 3 goes here.",
+      "Secret message 4 goes here.",
+      "Secret message 5 goes here.",
+      "Secret message 6 goes here.",
+      "Secret message 7 goes here.",
+      "Secret message 8 goes here.",
+      "Secret message 9 goes here.",
+      "Secret message 10 goes here.",
+      "Secret message 11 goes here.",
+      "Secret message 12 goes here.",
+      "Secret message 13 goes here.",
+      "Secret message 14 goes here.",
+      "Secret message 15 goes here."
+    ];
+
+    const SECRET_SYMBOLS = [
+      "✦", "♡", "✧",
+      "☆", "❀",
+      "☾", "✿", "♡", "✦",
+      "✧", "☆",
+      "☁", "♡",
+      "✿", "✦"
+    ];
+
+    // The six existing website sections and message counts.
+    const SECRET_PLACEMENTS = [
+      { section: "us", count: 3 },
+      { section: "her", count: 2 },
+      { section: "story", count: 4 },
+      { section: "reasons", count: 2 },
+      { section: "little", count: 2 },
+      { section: "letter", count: 2 }
+    ];
+
+    const discoveredSecrets = new Set();
+
+    // Create one shared paper popup.
+    const popup = document.createElement("div");
+    popup.id = "secretPopup";
+    popup.className = "secret-popup hidden";
+
+    popup.innerHTML = `
+      <div class="secret-paper">
+        <button type="button" class="secret-close"
+          aria-label="Close message">×</button>
+        <div class="tiny-label">Something just for you</div>
+        <div class="secret-paper-symbol">♡</div>
+        <p id="secretPopupText"></p>
+      </div>
+    `;
+
+    document.body.appendChild(popup);
+
+    popup.querySelector(".secret-close").addEventListener("click", () => {
+      popup.classList.add("hidden");
+    });
+
+    popup.addEventListener("click", event => {
+      if (event.target === popup) {
+        popup.classList.add("hidden");
+      }
+    });
+
+    // Reveal a message when its symbol is clicked.
+    function revealSecret(index) {
+      discoveredSecrets.add(index);
+
+      const symbol = document.querySelector(
+        '[data-secret-index="' + index + '"]'
+      );
+
+      if (symbol) {
+        symbol.classList.add("secret-found");
+      }
+
+      document.getElementById("secretPopupText").textContent =
+        SECRET_MESSAGES[index];
+
+      popup.classList.remove("hidden");
+    }
+
+    // Add symbols to existing content in each section.
+    function addSecretsToSection(sectionId, count, startIndex) {
+      const section = document.getElementById(sectionId);
+
+      if (!section) {
+        console.warn("Secret section not found:", sectionId);
+        return;
+      }
+
+      // Use existing content elements as insertion points.
+      const candidates = Array.from(section.children).filter(element => {
+        return !element.classList.contains("back-btn") &&
+          !element.classList.contains("page-head") &&
+          element.id !== "secretPopup";
+      });
+
+      for (let i = 0; i < count; i++) {
+        const index = startIndex + i;
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "hidden-secret";
+        button.textContent = SECRET_SYMBOLS[index];
+        button.dataset.secretIndex = index;
+        button.setAttribute("aria-label", "Discover a hidden message");
+
+        button.addEventListener("click", () => revealSecret(index));
+
+        // Place the symbol beside an existing content element.
+        if (candidates.length > 0) {
+          const target = candidates[
+            Math.min(
+              candidates.length - 1,
+              Math.floor((i + 1) * candidates.length / (count + 1))
+            )
+          ];
+
+          target.appendChild(button);
+        } else {
+          section.appendChild(button);
+        }
+      }
+    }
+
+    // Add all 15 symbols.
+    let messageIndex = 0;
+
+    SECRET_PLACEMENTS.forEach(placement => {
+      addSecretsToSection(
+        placement.section,
+        placement.count,
+        messageIndex
+      );
+
+      messageIndex += placement.count;
+    });
+
+    // -------------------------------
+    // STYLING
+    // -------------------------------
+
     const style = document.createElement("style");
 
     style.textContent = `
@@ -67,7 +304,7 @@
         box-shadow: var(--shadow);
       }
 
-      .envelope-card .envelope-icon {
+      .envelope-icon {
         display: block;
         font-size: 34px;
         margin-bottom: 12px;
@@ -84,45 +321,95 @@
         color: #59658c;
       }
 
-      .secret-progress {
-        text-align: center;
+      /* Hidden-in-plain-sight symbols */
+
+      .hidden-secret {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 27px;
+        height: 27px;
+        margin: 5px 8px;
+        padding: 0;
+        border: 0;
+        background: transparent;
         color: var(--lav);
-        font: 13px Arial, sans-serif;
-        margin: 20px 0;
-      }
-
-      .secret-grid {
-        display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 13px;
-        max-width: 750px;
-        margin: 25px auto;
-      }
-
-      .secret-star {
-        aspect-ratio: 1;
-        border: 1px solid var(--lav);
-        background: var(--indigo);
-        color: var(--ivory);
-        font-size: 28px;
+        font-size: 20px;
         cursor: pointer;
-        transition: transform .2s, background .2s;
+        opacity: .85;
+        transition: transform .2s, color .2s;
+        vertical-align: middle;
       }
 
-      .secret-star:hover {
-        background: var(--blue);
-        transform: scale(1.08);
+      .hidden-secret:hover {
+        color: var(--ivory);
+        transform: scale(1.3) rotate(12deg);
       }
 
-      .secret-star.discovered {
+      .hidden-secret.secret-found {
+        color: var(--ivory);
+        opacity: 1;
+      }
+
+      /* Secret message popup */
+
+      .secret-popup {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(10, 14, 39, .78);
+      }
+
+      .secret-popup.hidden {
+        display: none;
+      }
+
+      .secret-paper {
+        position: relative;
+        width: min(420px, 100%);
+        min-height: 220px;
+        padding: 45px 30px 35px;
         background: var(--ivory);
         color: var(--indigo);
+        text-align: center;
+        box-shadow: 0 15px 50px #0005;
+        animation: secretAppear .25s ease-out;
       }
 
-      .secret-star:focus-visible,
-      .envelope-card:focus-visible {
-        outline: 3px solid var(--lav);
-        outline-offset: 3px;
+      .secret-paper-symbol {
+        font-size: 30px;
+        margin: 15px 0;
+      }
+
+      .secret-paper p {
+        line-height: 1.8;
+        white-space: pre-wrap;
+      }
+
+      .secret-close {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        border: 0;
+        background: transparent;
+        color: var(--indigo);
+        font-size: 27px;
+        cursor: pointer;
+      }
+
+      @keyframes secretAppear {
+        from {
+          opacity: 0;
+          transform: translateY(12px) rotate(-2deg);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) rotate(0);
+        }
       }
 
       @media (max-width: 420px) {
@@ -130,262 +417,15 @@
           gap: 10px;
         }
 
-        .secret-grid {
-          gap: 8px;
+        .envelope-card {
+          padding: 18px 10px;
         }
       }
     `;
 
     document.head.appendChild(style);
 
-    // Create Open When page.
-    const openPage = document.createElement("section");
-    openPage.id = "openwhen";
-    openPage.className = "page";
-
-    openPage.innerHTML = `
-      <button class="back-btn" type="button"
-        onclick="showPage('home')">
-        ← Back
-      </button>
-
-      <div class="page-head">
-        <div class="tiny-label">A little collection of letters</div>
-        <h2>Open when... 💌</h2>
-        <p>some words for some particular moments</p>
-      </div>
-
-      <div class="open-when-grid" id="openWhenGrid"></div>
-
-      <article class="letter hidden" id="openWhenLetter">
-        <button class="back-btn" type="button"
-          onclick="closeWhenLetter()">
-          ← All letters
-        </button>
-
-        <div class="salutation" id="openWhenTitle"></div>
-        <div id="openWhenBody"></div>
-      </article>
-    `;
-
-    // Create Secret Messages page.
-    const secretPage = document.createElement("section");
-    secretPage.id = "secrets";
-    secretPage.className = "page";
-
-    secretPage.innerHTML = `
-      <button class="back-btn" type="button"
-        onclick="showPage('home')">
-        ← Back
-      </button>
-
-      <div class="page-head">
-        <div class="tiny-label">A little secret</div>
-        <h2>Secret messages ✨</h2>
-        <p>15 little messages waiting to be found</p>
-      </div>
-
-      <div class="secret-progress" id="secretProgress">
-        0 of 15 discovered ♡
-      </div>
-
-      <div class="secret-grid" id="secretGrid"></div>
-
-      <article class="letter hidden" id="secretMessage">
-        <button class="back-btn" type="button"
-          onclick="closeSecretMessage()">
-          ← Back to the stars
-        </button>
-
-        <div class="salutation">A little secret ♡</div>
-        <p id="secretMessageText"></p>
-      </article>
-    `;
-
-    // Insert both pages before the existing final letter.
-    letterPage.parentNode.insertBefore(openPage, letterPage);
-    letterPage.parentNode.insertBefore(secretPage, letterPage);
-
-    // EDIT THESE LETTERS.
-    const OPEN_WHEN = [
-      {
-        icon: "💌",
-        title: "Open when you miss me",
-        body: `[Write your personal letter here.]`
-      },
-      {
-        icon: "☁️",
-        title: "Open when you're sad",
-        body: `[Write a comforting message here.]`
-      },
-      {
-        icon: "🌙",
-        title: "Open when you can't sleep",
-        body: `[Write a little bedtime message here.]`
-      },
-      {
-        icon: "😂",
-        title: "Open when you need a laugh",
-        body: `[Write a funny memory or message here.]`
-      }
-    ];
-
-    // EDIT THESE 15 SECRET MESSAGES.
-    const SECRET_MESSAGES = [
-      "[Secret message 1]",
-      "[Secret message 2]",
-      "[Secret message 3]",
-      "[Secret message 4]",
-      "[Secret message 5]",
-      "[Secret message 6]",
-      "[Secret message 7]",
-      "[Secret message 8]",
-      "[Secret message 9]",
-      "[Secret message 10]",
-      "[Secret message 11]",
-      "[Secret message 12]",
-      "[Secret message 13]",
-      "[Secret message 14]",
-      "[Secret message 15]"
-    ];
-
-    const SECRET_SYMBOLS = [
-      "✦", "♡", "✧", "✿", "☆",
-      "☾", "❀", "✦", "♡", "✧",
-      "☆", "✿", "☁", "♡", "✦"
-    ];
-
-    const discoveredSecrets = new Set();
-
-    // Render the four Open When cards.
-    function renderOpenWhen() {
-      const grid = document.getElementById("openWhenGrid");
-      grid.replaceChildren();
-
-      OPEN_WHEN.forEach((item, index) => {
-        const card = document.createElement("button");
-
-        card.type = "button";
-        card.className = "envelope-card";
-
-        card.innerHTML = `
-          <span class="envelope-icon">${item.icon}</span>
-          <h3></h3>
-          <p>Tap to open ♡</p>
-        `;
-
-        card.querySelector("h3").textContent = item.title;
-
-        card.addEventListener("click", () => {
-          openWhenLetter(index);
-        });
-
-        grid.appendChild(card);
-      });
-    }
-
-    // Open an individual letter.
-    window.openWhenLetter = function(index) {
-      const item = OPEN_WHEN[index];
-      if (!item) return;
-
-      document.getElementById("openWhenGrid")
-        .classList.add("hidden");
-
-      const letter = document.getElementById("openWhenLetter");
-      letter.classList.remove("hidden");
-
-      document.getElementById("openWhenTitle").textContent =
-        item.title;
-
-      const body = document.getElementById("openWhenBody");
-      body.replaceChildren();
-
-      item.body.split(/\n\s*\n/).forEach(paragraph => {
-        const p = document.createElement("p");
-        p.textContent = paragraph;
-        body.appendChild(p);
-      });
-
-      letter.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
-    };
-
-    // Return to all four letters.
-    window.closeWhenLetter = function() {
-      document.getElementById("openWhenLetter")
-        .classList.add("hidden");
-
-      document.getElementById("openWhenGrid")
-        .classList.remove("hidden");
-    };
-
-    // Render all 15 secret symbols.
-    function renderSecretMessages() {
-      const grid = document.getElementById("secretGrid");
-      grid.replaceChildren();
-
-      SECRET_MESSAGES.forEach((message, index) => {
-        const button = document.createElement("button");
-
-        button.type = "button";
-        button.className = "secret-star";
-        button.textContent = SECRET_SYMBOLS[index];
-
-        button.setAttribute(
-          "aria-label",
-          "Secret message " + (index + 1)
-        );
-
-        button.addEventListener("click", () => {
-          revealSecret(index);
-        });
-
-        grid.appendChild(button);
-      });
-    }
-
-    // Reveal a secret message.
-    function revealSecret(index) {
-      const message = SECRET_MESSAGES[index];
-
-      if (typeof message !== "string") return;
-
-      discoveredSecrets.add(index);
-
-      document.querySelectorAll(".secret-star")[index]
-        ?.classList.add("discovered");
-
-      document.getElementById("secretMessageText").textContent =
-        message;
-
-      document.getElementById("secretMessage")
-        .classList.remove("hidden");
-
-      document.getElementById("secretProgress").textContent =
-        discoveredSecrets.size + " of 15 discovered ♡";
-
-      document.getElementById("secretMessage").scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
-    }
-
-    // Return to the secret symbols.
-    window.closeSecretMessage = function() {
-      document.getElementById("secretMessage")
-        .classList.add("hidden");
-
-      document.getElementById("secretGrid").scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-      });
-    };
-
     renderOpenWhen();
-    renderSecretMessages();
   }
 
   if (document.readyState === "loading") {
