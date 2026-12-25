@@ -1,5 +1,6 @@
+
 /* Birthday website additions
-   Open When letters + hidden secret messages
+   Open When letters + hidden secret messages + secret counter
 */
 
 (() => {
@@ -131,7 +132,6 @@
     // SECRET MESSAGES
     // -------------------------------
 
-    // Replace these with your actual messages.
     const SECRET_MESSAGES = [
       "ashleshosaurusssssssssssss",
       "uuuuu soooooooo cutieeeeeeeee",
@@ -159,7 +159,6 @@
       "✿", "✦"
     ];
 
-    // The six existing website sections and message counts.
     const SECRET_PLACEMENTS = [
       { section: "us", count: 3 },
       { section: "her", count: 2 },
@@ -169,9 +168,102 @@
       { section: "letter", count: 2 }
     ];
 
-    const discoveredSecrets = new Set();
+    // -------------------------------
+    // SAVED SECRET PROGRESS
+    // -------------------------------
 
-    // Create one shared paper popup.
+    const STORAGE_KEY = "achuBirthdaySecretsFound";
+
+    let discoveredSecrets = new Set();
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+      if (Array.isArray(saved)) {
+        discoveredSecrets = new Set(
+          saved.filter(index =>
+            Number.isInteger(index) &&
+            index >= 0 &&
+            index < SECRET_MESSAGES.length
+          )
+        );
+      }
+    } catch (error) {
+      discoveredSecrets = new Set();
+    }
+
+    // -------------------------------
+    // SECRET COUNTER
+    // -------------------------------
+
+    function createSecretCounter() {
+      const label = document.querySelector(".topbar .tiny-label");
+
+      if (!label || document.getElementById("secretCounterWrap")) return;
+
+      const wrap = document.createElement("div");
+      wrap.id = "secretCounterWrap";
+
+      wrap.innerHTML = `
+        <button id="secretCounter" type="button"
+          aria-expanded="false">
+          ♡ 0 / 15 secrets found
+        </button>
+
+        <div id="secretHints" hidden>
+          <strong>A little treasure hunt ♡</strong>
+
+          <p>There are 15 hidden messages scattered throughout this website.</p>
+
+          <p>Look carefully through:</p>
+
+          <ul>
+            <li>Photos of us</li>
+            <li>Her photos</li>
+            <li>Our timeline</li>
+            <li>Reasons</li>
+            <li>Little surprises</li>
+            <li>The final letter</li>
+          </ul>
+
+          <p>Find all 15 to uncover every little message I've left for you.</p>
+
+          <span id="secretHintProgress">0 of 15 discovered ♡</span>
+        </div>
+      `;
+
+      label.insertAdjacentElement("afterend", wrap);
+
+      document.getElementById("secretCounter").addEventListener("click", () => {
+        const hints = document.getElementById("secretHints");
+        const button = document.getElementById("secretCounter");
+
+        hints.hidden = !hints.hidden;
+        button.setAttribute("aria-expanded", String(!hints.hidden));
+      });
+
+      updateSecretCounter();
+    }
+
+    function updateSecretCounter() {
+      const count = discoveredSecrets.size;
+
+      const counter = document.getElementById("secretCounter");
+      const progress = document.getElementById("secretHintProgress");
+
+      if (counter) {
+        counter.textContent = `♡ ${count} / 15 secrets found`;
+      }
+
+      if (progress) {
+        progress.textContent = `${count} of 15 discovered ♡`;
+      }
+    }
+
+    // -------------------------------
+    // SECRET POPUP
+    // -------------------------------
+
     const popup = document.createElement("div");
     popup.id = "secretPopup";
     popup.className = "secret-popup hidden";
@@ -180,6 +272,7 @@
       <div class="secret-paper">
         <button type="button" class="secret-close"
           aria-label="Close message">×</button>
+
         <div class="tiny-label">Something just for you</div>
         <div class="secret-paper-symbol">♡</div>
         <p id="secretPopupText"></p>
@@ -198,9 +291,25 @@
       }
     });
 
-    // Reveal a message when its symbol is clicked.
+    // -------------------------------
+    // REVEAL SECRET
+    // -------------------------------
+
     function revealSecret(index) {
-      discoveredSecrets.add(index);
+      if (!discoveredSecrets.has(index)) {
+        discoveredSecrets.add(index);
+
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify([...discoveredSecrets])
+          );
+        } catch (error) {
+          console.warn("Could not save secret progress.");
+        }
+      }
+
+      updateSecretCounter();
 
       const symbol = document.querySelector(
         '[data-secret-index="' + index + '"]'
@@ -216,7 +325,10 @@
       popup.classList.remove("hidden");
     }
 
-    // Add symbols to existing content in each section.
+    // -------------------------------
+    // PLACE SECRET SYMBOLS
+    // -------------------------------
+
     function addSecretsToSection(sectionId, count, startIndex) {
       const section = document.getElementById(sectionId);
 
@@ -225,7 +337,6 @@
         return;
       }
 
-      // Use existing content elements as insertion points.
       const candidates = Array.from(section.children).filter(element => {
         return !element.classList.contains("back-btn") &&
           !element.classList.contains("page-head") &&
@@ -242,9 +353,12 @@
         button.dataset.secretIndex = index;
         button.setAttribute("aria-label", "Discover a hidden message");
 
+        if (discoveredSecrets.has(index)) {
+          button.classList.add("secret-found");
+        }
+
         button.addEventListener("click", () => revealSecret(index));
 
-        // Place the symbol beside an existing content element.
         if (candidates.length > 0) {
           const target = candidates[
             Math.min(
@@ -412,6 +526,61 @@
         }
       }
 
+      /* Secret counter */
+
+      #secretCounterWrap {
+        display: block;
+        width: fit-content;
+        margin-left: auto;
+        text-align: right;
+        position: relative;
+        z-index: 100;
+      }
+
+      #secretCounter {
+        background: transparent;
+        border: none;
+        color: var(--lav);
+        font: inherit;
+        font-size: 11px;
+        cursor: pointer;
+        padding: 5px 0;
+      }
+
+      #secretHints {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        width: 240px;
+        max-width: 80vw;
+        padding: 16px;
+        background: var(--ivory);
+        color: var(--night);
+        border: 1px solid var(--lav);
+        border-radius: 10px;
+        text-align: left;
+        font-size: 12px;
+        line-height: 1.6;
+        box-shadow: 0 8px 25px #0004;
+      }
+
+      #secretHints[hidden] {
+        display: none;
+      }
+
+      #secretHints p {
+        margin: 8px 0;
+      }
+
+      #secretHints ul {
+        padding-left: 18px;
+      }
+
+      #secretHintProgress {
+        color: var(--blue);
+        font-weight: bold;
+      }
+
       @media (max-width: 420px) {
         .open-when-grid {
           gap: 10px;
@@ -425,6 +594,8 @@
 
     document.head.appendChild(style);
 
+    // Create counter and render letters.
+    createSecretCounter();
     renderOpenWhen();
   }
 
