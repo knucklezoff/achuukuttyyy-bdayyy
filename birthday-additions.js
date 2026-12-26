@@ -159,13 +159,12 @@
     ];
 
     const SECRET_PLACEMENTS = [
-      { section: "us", count: 3 },
-      { section: "her", count: 2 },
-      { section: "story", count: 4 },
-      { section: "reasons", count: 2 },
-      { section: "little", count: 2 },
-      { section: "letter", count: 2 }
-    ];
+  { section: "us", count: 3, startIndex: 0 },
+  { section: "her", count: 2, startIndex: 3 },
+  { section: "story", count: 2, startIndex: 5 },
+  { section: "reasons", count: 2, startIndex: 9 },
+  { section: "little", count: 2, startIndex: 11 }
+];
 
     // -------------------------------
     // SAVED SECRET PROGRESS
@@ -374,18 +373,13 @@
     }
 
     // Add all 15 symbols.
-    let messageIndex = 0;
-
     SECRET_PLACEMENTS.forEach(placement => {
-      addSecretsToSection(
-        placement.section,
-        placement.count,
-        messageIndex
-      );
-
-      messageIndex += placement.count;
-    });
-
+  addSecretsToSection(
+    placement.section,
+    placement.count,
+    placement.startIndex
+  );
+});
     // -------------------------------
     // STYLING
     // -------------------------------
@@ -734,8 +728,57 @@
 
     // Create counter and render letters.
     createSecretCounter();
-    renderOpenWhen();
-    initHandwrittenBook();
+renderOpenWhen();
+initHandwrittenBook();
+
+function addSpecialSecret(target, index) {
+  if (!target || target.querySelector(
+    `[data-secret-index="${index}"]`
+  )) return;
+
+  const symbol = document.createElement("span");
+  symbol.className = "hidden-secret";
+  symbol.textContent = SECRET_SYMBOLS[index];
+  symbol.dataset.secretIndex = index;
+  symbol.setAttribute("role", "button");
+  symbol.setAttribute("tabindex", "0");
+  symbol.setAttribute("aria-label", "Discover a hidden message");
+
+  if (discoveredSecrets.has(index)) {
+    symbol.classList.add("secret-found");
+  }
+
+  symbol.addEventListener("click", event => {
+    event.stopPropagation();
+    revealSecret(index);
+  });
+
+  symbol.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      event.stopPropagation();
+      revealSecret(index);
+    }
+  });
+
+  target.appendChild(symbol);
+}
+
+const openWhenCards = document.querySelectorAll(".envelope-card");
+
+// Two secrets hidden inside different Open When cards.
+addSpecialSecret(openWhenCards[0], 7);
+addSpecialSecret(openWhenCards[2], 8);
+
+// Two secrets hidden on the handwritten letter's cover.
+addSpecialSecret(
+  document.getElementById("letterBookCover"),
+  13
+);
+addSpecialSecret(
+  document.getElementById("letterBookCover"),
+  14
+);
 
     // -------------------------------
     // HANDWRITTEN BIRTHDAY LETTER BOOK
