@@ -805,9 +805,9 @@
         <div class="handwritten-book" id="handwrittenBook">
           <div class="letter-book-cover-wrap" id="letterBookCoverWrap">
           <button class="letter-book-cover" id="letterBookCover" type="button">
-            <span class="book-cover-small">A LITTLE SOMETHING FOR YOU</span>
-            <span class="book-cover-title">A letter for my bubu ♡</span>
-            <span class="book-cover-subtitle">written with love, just for you</span>
+            <span class="book-cover-small">A LETTER FROM UR CHICHI</span>
+            <span class="book-cover-title">A letter for my kuchupuchu ♡</span>
+            <span class="book-cover-subtitle">chichi loves you soo muchh</span>
             <span class="book-cover-open">Tap to open</span>
           </button>
           </div>
