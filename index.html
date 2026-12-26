@@ -1,5 +1,109 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171B3B"><title>For My Bubu ♡</title>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171B3B"><title>For My Achu ♡</title>
+
+/* Birthday midnight countdown */
+body:not(.birthday-unlocked) #cover,
+body:not(.birthday-unlocked) #site {
+  display: none !important;
+}
+
+#birthdayCountdown {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background:
+    radial-gradient(circle at 18% 15%, #465b9b66, transparent 35%),
+    radial-gradient(circle at 85% 82%, #a5b4d533, transparent 32%),
+    var(--night);
+  transition: opacity .7s ease;
+}
+
+#birthdayCountdown.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.countdown-card {
+  width: min(570px, 100%);
+  padding: 17px;
+  background: var(--indigo);
+  border: 1px solid var(--blue);
+  box-shadow: var(--shadow);
+  transform: rotate(-.7deg);
+}
+
+.countdown-inner {
+  border: 1px dashed var(--lav);
+  padding: clamp(30px, 7vw, 54px) 18px;
+  text-align: center;
+  background: linear-gradient(135deg, #29366f, #202954);
+}
+
+.countdown-inner .stamp {
+  margin-bottom: 22px;
+}
+
+.countdown-inner h1 {
+  font-size: clamp(34px, 8vw, 55px);
+  font-weight: normal;
+  line-height: 1.1;
+  margin: 15px 0;
+  color: var(--ivory);
+}
+
+.countdown-inner p {
+  color: var(--lav);
+  font-style: italic;
+  line-height: 1.7;
+}
+
+.countdown-clock {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 28px 0;
+}
+
+.countdown-unit {
+  background: #171b3b80;
+  border: 1px solid #a5b4d544;
+  padding: 13px 5px;
+  border-radius: 4px;
+}
+
+.countdown-unit strong {
+  display: block;
+  color: var(--ivory);
+  font: normal clamp(24px, 6vw, 36px) Georgia, serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown-unit span {
+  display: block;
+  margin-top: 5px;
+  color: var(--lav);
+  font: 10px Arial, sans-serif;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.countdown-footer {
+  font-size: 14px;
+  margin-top: 22px;
+}
+
+@media(max-width:380px) {
+  .countdown-clock {
+    gap: 5px;
+  }
+  .countdown-unit {
+    padding: 10px 2px;
+  }
+}
+
 <style>
 :root{--night:#171B3B;--indigo:#29366F;--blue:#465B9B;--lav:#A5B4D5;--ivory:#F3EFE5;--ivory2:#e9e3d5;--ink:#20264d;--shadow:0 16px 42px #090d263b}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--night);color:var(--ivory);font-family:Georgia,'Times New Roman',serif}button{font:inherit;color:inherit;cursor:pointer}.cover-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 18% 15%,#465b9b66,transparent 35%),radial-gradient(circle at 85% 82%,#a5b4d533,transparent 32%),var(--night)}
@@ -17,6 +121,45 @@
 </style>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer/dist/model-viewer.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js';"></script>
 </head><body>
+<div id="birthdayCountdown">
+  <div class="countdown-card">
+    <div class="countdown-inner">
+      <div class="stamp">a little surprise for my sweetheart ♡</div>
+
+      <div style="font-size:42px;margin:15px 0">✿ ♡ ✿</div>
+
+      <h1>Almost your dayyy</h1>
+
+      <p>
+        i've made something special for youuu.
+        just a little longer, bubu ♡
+      </p>
+
+      <div class="countdown-clock" aria-live="off">
+        <div class="countdown-unit">
+          <strong id="countDays">00</strong>
+          <span>Days</span>
+        </div>
+        <div class="countdown-unit">
+          <strong id="countHours">00</strong>
+          <span>Hours</span>
+        </div>
+        <div class="countdown-unit">
+          <strong id="countMinutes">00</strong>
+          <span>Minutes</span>
+        </div>
+        <div class="countdown-unit">
+          <strong id="countSeconds">00</strong>
+          <span>Seconds</span>
+        </div>
+      </div>
+
+      <p class="countdown-footer">
+        made with lots and lots of love, just for you ♡
+      </p>
+    </div>
+  </div>
+</div>
 <section class="cover-screen" id="cover"><div class="cover"><div class="cover-inner"><div class="stamp">smth for my sweetheart · 27.12.2026</div><div class="cover-icon">
   <img src="./images/achu.jpg" alt="Achu">
 </div><h1>to my bubu</h1><p>i lovee u smmmm</p><button class="open-btn" onclick="enterSite()">Open</button></div></div></section>
@@ -107,6 +250,64 @@
 </div><div class="ring-view hidden" id="ringView"><h2>our little ring ♡</h2><div id="ringStatus" role="status" style="font:13px/1.6 Arial,sans-serif;color:#59658c;padding:8px 10px">Loading the ring… if it takes a moment, please wait.</div><model-viewer id="ringModel" src="./ring/chichi_achu_ring.glb" alt="A 3D model of a ring" camera-controls auto-rotate shadow-intensity="1" exposure="1" loading="eager" reveal="auto" interaction-prompt="auto" style="display:block;width:100%;height:430px"></model-viewer><p>Drag to turn it around, and pinch or scroll to zoom in.</p></div></section>
 <section id="letter" class="page"><button class="back-btn" onclick="showPage('home')">← Back</button><div class="page-head"><div class="tiny-label">The last page</div><h2>Final surprise</h2><p>one final surprise</p></div><div class="locked-message" id="letterLocked"><h2>one last little thing ♡</h2><p>there are still a few pages to visit first, babygirl.</p><p id="lockProgress"></p></div><article class="letter hidden" id="letterContent"><div class="salutation">For my bubu,</div><p>Your letter will live here soon. This page is ready for the scanned pages you upload later.</p><div id="letterPages" class="letter-pages"></div></article></section>
 <div class="footer">a few small surprises from chichi with love</div></div></main>
+  
+// BIRTHDAY MIDNIGHT UNLOCK
+(() => {
+  // December 27, 2026 at 12:00 AM IST
+  const UNLOCK_TIME = Date.UTC(2026, 11, 26, 18, 30, 0);
+
+  const countdown = document.getElementById('birthdayCountdown');
+
+  const days = document.getElementById('countDays');
+  const hours = document.getElementById('countHours');
+  const minutes = document.getElementById('countMinutes');
+  const seconds = document.getElementById('countSeconds');
+
+  let timer;
+
+  function unlockBirthday() {
+    document.body.classList.add('birthday-unlocked');
+
+    if (timer) clearInterval(timer);
+
+    if (countdown) {
+      countdown.classList.add('fade-out');
+
+      setTimeout(() => {
+        countdown.remove();
+      }, 750);
+    }
+  }
+
+  function updateCountdown() {
+    const remaining = UNLOCK_TIME - Date.now();
+
+    if (remaining <= 0) {
+      unlockBirthday();
+      return;
+    }
+
+    const totalSeconds = Math.floor(remaining / 1000);
+
+    const d = Math.floor(totalSeconds / 86400);
+    const h = Math.floor((totalSeconds % 86400) / 3600);
+    const m = Math.floor((totalSeconds % 3600) / 60);
+    const s = totalSeconds % 60;
+
+    days.textContent = String(d).padStart(2, '0');
+    hours.textContent = String(h).padStart(2, '0');
+    minutes.textContent = String(m).padStart(2, '0');
+    seconds.textContent = String(s).padStart(2, '0');
+  }
+
+  if (Date.now() >= UNLOCK_TIME) {
+    unlockBirthday();
+  } else {
+    updateCountdown();
+    timer = setInterval(updateCountdown, 1000);
+  }
+})();
+
 <script>
 window.addEventListener('DOMContentLoaded', () => {
   const viewer=document.getElementById('ringModel');
