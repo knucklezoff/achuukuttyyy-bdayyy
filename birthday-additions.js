@@ -83,6 +83,9 @@
       const grid = document.getElementById("openWhenGrid");
 
       OPEN_WHEN.forEach((item, index) => {
+        const cardWrap = document.createElement("div");
+        cardWrap.className = "open-when-card-wrap";
+
         const card = document.createElement("button");
         card.type = "button";
         card.className = "envelope-card";
@@ -100,7 +103,10 @@
         card.append(icon, title, hint);
         card.addEventListener("click", () => openWhenLetter(index));
 
-        grid.appendChild(card);
+        cardWrap.appendChild(card);
+        if (index === 0) addSecretButton(cardWrap, 7, "open-when-secret");
+        if (index === 2) addSecretButton(cardWrap, 8, "open-when-secret");
+        grid.appendChild(cardWrap);
       });
     }
 
@@ -159,12 +165,12 @@
     ];
 
     const SECRET_PLACEMENTS = [
-  { section: "us", count: 3, startIndex: 0 },
-  { section: "her", count: 2, startIndex: 3 },
-  { section: "story", count: 2, startIndex: 5 },
-  { section: "reasons", count: 2, startIndex: 9 },
-  { section: "little", count: 2, startIndex: 11 }
-];
+      { section: "us", count: 3, startIndex: 0 },
+      { section: "her", count: 2, startIndex: 3 },
+      { section: "story", count: 2, startIndex: 5 },
+      { section: "reasons", count: 2, startIndex: 9 },
+      { section: "little", count: 2, startIndex: 11 }
+    ];
 
     // -------------------------------
     // SAVED SECRET PROGRESS
@@ -327,6 +333,22 @@
     // PLACE SECRET SYMBOLS
     // -------------------------------
 
+    function addSecretButton(target, index, extraClass = "") {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "hidden-secret " + extraClass;
+      button.textContent = SECRET_SYMBOLS[index];
+      button.dataset.secretIndex = index;
+      button.setAttribute("aria-label", "Discover a hidden message");
+      if (discoveredSecrets.has(index)) button.classList.add("secret-found");
+      button.addEventListener("click", event => {
+        event.stopPropagation();
+        revealSecret(index);
+      });
+      target.appendChild(button);
+      return button;
+    }
+
     function addSecretsToSection(sectionId, count, startIndex) {
       const section = document.getElementById(sectionId);
 
@@ -372,14 +394,15 @@
       }
     }
 
-    // Add all 15 symbols.
+    // Add the 11 symbols placed in the main website sections.
     SECRET_PLACEMENTS.forEach(placement => {
-  addSecretsToSection(
-    placement.section,
-    placement.count,
-    placement.startIndex
-  );
-});
+      addSecretsToSection(
+        placement.section,
+        placement.count,
+        placement.startIndex
+      );
+    });
+
     // -------------------------------
     // STYLING
     // -------------------------------
@@ -582,8 +605,27 @@
         color: var(--indigo);
       }
 
-      .letter-book-cover {
+      .letter-book-cover-wrap {
+        position: relative;
         width: min(420px, 100%);
+        margin: 10px auto;
+      }
+
+      .letter-book-secret {
+        position: absolute;
+        z-index: 5;
+        top: 14px;
+        color: var(--indigo);
+        background: #f3efe5;
+        border-radius: 50%;
+        box-shadow: 0 1px 5px #171b3b30;
+      }
+
+      .letter-book-secret.secret-left { left: 12px; }
+      .letter-book-secret.secret-right { right: 12px; }
+
+      .letter-book-cover {
+        width: 100%;
         min-height: 270px;
         margin: 10px auto;
         padding: 38px 25px;
@@ -728,57 +770,8 @@
 
     // Create counter and render letters.
     createSecretCounter();
-renderOpenWhen();
-initHandwrittenBook();
-
-function addSpecialSecret(target, index) {
-  if (!target || target.querySelector(
-    `[data-secret-index="${index}"]`
-  )) return;
-
-  const symbol = document.createElement("span");
-  symbol.className = "hidden-secret";
-  symbol.textContent = SECRET_SYMBOLS[index];
-  symbol.dataset.secretIndex = index;
-  symbol.setAttribute("role", "button");
-  symbol.setAttribute("tabindex", "0");
-  symbol.setAttribute("aria-label", "Discover a hidden message");
-
-  if (discoveredSecrets.has(index)) {
-    symbol.classList.add("secret-found");
-  }
-
-  symbol.addEventListener("click", event => {
-    event.stopPropagation();
-    revealSecret(index);
-  });
-
-  symbol.addEventListener("keydown", event => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      event.stopPropagation();
-      revealSecret(index);
-    }
-  });
-
-  target.appendChild(symbol);
-}
-
-const openWhenCards = document.querySelectorAll(".envelope-card");
-
-// Two secrets hidden inside different Open When cards.
-addSpecialSecret(openWhenCards[0], 7);
-addSpecialSecret(openWhenCards[2], 8);
-
-// Two secrets hidden on the handwritten letter's cover.
-addSpecialSecret(
-  document.getElementById("letterBookCover"),
-  13
-);
-addSpecialSecret(
-  document.getElementById("letterBookCover"),
-  14
-);
+    renderOpenWhen();
+    initHandwrittenBook();
 
     // -------------------------------
     // HANDWRITTEN BIRTHDAY LETTER BOOK
@@ -810,12 +803,14 @@ addSpecialSecret(
 
       pagesContainer.innerHTML = `
         <div class="handwritten-book" id="handwrittenBook">
+          <div class="letter-book-cover-wrap" id="letterBookCoverWrap">
           <button class="letter-book-cover" id="letterBookCover" type="button">
             <span class="book-cover-small">A LITTLE SOMETHING FOR YOU</span>
             <span class="book-cover-title">A letter for my bubu ♡</span>
             <span class="book-cover-subtitle">written with love, just for you</span>
             <span class="book-cover-open">Tap to open</span>
           </button>
+          </div>
 
           <div class="letter-book-inside hidden" id="letterBookInside">
             <div class="letter-book-spread" id="letterBookSpread"></div>
@@ -832,6 +827,9 @@ addSpecialSecret(
       `;
 
       const cover = document.getElementById("letterBookCover");
+      const coverWrap = document.getElementById("letterBookCoverWrap");
+      addSecretButton(coverWrap, 13, "letter-book-secret secret-left");
+      addSecretButton(coverWrap, 14, "letter-book-secret secret-right");
       const inside = document.getElementById("letterBookInside");
       const spread = document.getElementById("letterBookSpread");
       const previous = document.getElementById("letterBookPrev");
@@ -879,7 +877,7 @@ addSpecialSecret(
       }
 
       cover.addEventListener("click", () => {
-        cover.classList.add("hidden");
+        coverWrap.classList.add("hidden");
         inside.classList.remove("hidden");
         currentPage = 0;
         renderBookPages();
@@ -900,7 +898,7 @@ addSpecialSecret(
 
       close.addEventListener("click", () => {
         inside.classList.add("hidden");
-        cover.classList.remove("hidden");
+        coverWrap.classList.remove("hidden");
         currentPage = 0;
       });
 
