@@ -1,4 +1,3 @@
-
 /* Birthday website additions
    Open When letters + hidden secret messages + secret counter
 */
@@ -581,6 +580,145 @@
         font-weight: bold;
       }
 
+      /* Handwritten letter book */
+
+      .handwritten-book {
+        width: min(900px, 100%);
+        margin: 26px auto 10px;
+        color: var(--indigo);
+      }
+
+      .letter-book-cover {
+        width: min(420px, 100%);
+        min-height: 270px;
+        margin: 10px auto;
+        padding: 38px 25px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        border: 1px solid #c9bfae;
+        border-radius: 5px 12px 12px 5px;
+        background: linear-gradient(135deg, #e8dfce, #f3efe5 48%, #e2d7c3);
+        color: var(--indigo);
+        box-shadow: 8px 10px 0 #11193625, 0 16px 35px #080d2b30;
+        cursor: pointer;
+        text-align: center;
+        transition: transform .2s, box-shadow .2s;
+      }
+
+      .letter-book-cover:hover {
+        transform: translateY(-4px) rotate(-.5deg);
+        box-shadow: 10px 14px 0 #11193625, 0 20px 40px #080d2b35;
+      }
+
+      .book-cover-small {
+        font: 10px Arial, sans-serif;
+        letter-spacing: 3px;
+      }
+
+      .book-cover-title {
+        max-width: 300px;
+        font-family: Georgia, serif;
+        font-size: clamp(27px, 5vw, 38px);
+        line-height: 1.2;
+      }
+
+      .book-cover-subtitle {
+        font: italic 14px Georgia, serif;
+      }
+
+      .book-cover-open {
+        margin-top: 12px;
+        font: 11px Arial, sans-serif;
+        letter-spacing: 1px;
+        opacity: .75;
+      }
+
+      .letter-book-inside {
+        width: 100%;
+      }
+
+      .letter-book-spread {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        align-items: start;
+        width: 100%;
+        margin: 12px auto;
+      }
+
+      .handwritten-page {
+        min-width: 0;
+        padding: 8px;
+        background: #e9e1d2;
+        border: 1px solid #cfc4b1;
+        box-shadow: 0 8px 24px #080d2b25;
+      }
+
+      .handwritten-page img {
+        display: block;
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+      }
+
+      .letter-page-error {
+        min-height: 240px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        color: var(--indigo);
+        font: 13px Arial, sans-serif;
+        text-align: center;
+        line-height: 1.6;
+      }
+
+      .letter-book-controls {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        margin: 18px auto 10px;
+        color: var(--lav);
+        font: 12px Arial, sans-serif;
+      }
+
+      .letter-book-controls button,
+      .letter-book-close {
+        padding: 9px 14px;
+        border: 1px solid var(--lav);
+        border-radius: 3px;
+        background: transparent;
+        color: var(--ivory);
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .letter-book-controls button:disabled {
+        opacity: .35;
+        cursor: not-allowed;
+      }
+
+      .letter-book-close {
+        display: block;
+        margin: 10px auto;
+        color: var(--lav);
+      }
+
+      @media (max-width: 600px) {
+        .letter-book-spread {
+          grid-template-columns: minmax(0, 1fr);
+          max-width: 520px;
+        }
+
+        .handwritten-page {
+          padding: 6px;
+        }
+      }
+
       @media (max-width: 420px) {
         .open-when-grid {
           gap: 10px;
@@ -597,8 +735,329 @@
     // Create counter and render letters.
     createSecretCounter();
     renderOpenWhen();
+    initHandwrittenBook();
+
+    // -------------------------------
+    // HANDWRITTEN BIRTHDAY LETTER BOOK
+    // -------------------------------
+
+    function initHandwrittenBook() {
+      const letterContent = document.getElementById("letterContent");
+      const pagesContainer = document.getElementById("letterPages");
+
+      if (!letterContent || !pagesContainer || document.getElementById("handwrittenBook")) {
+        return;
+      }
+
+      // Remove the old placeholder heading and paragraph.
+      letterContent.querySelector(".salutation")?.remove();
+
+      const placeholder = Array.from(letterContent.children).find(element =>
+        element.tagName === "P" &&
+        element.textContent.includes("Your letter will live here soon")
+      );
+      placeholder?.remove();
+
+      const pageImages = [
+        "./images/letter/letter-page-1.jpg",
+        "./images/letter/letter-page-2.jpg",
+        "./images/letter/letter-page-3.jpg",
+        "./images/letter/letter-page-4.jpg"
+      ];
+
+      pagesContainer.innerHTML = `
+        <div class="handwritten-book" id="handwrittenBook">
+          <button class="letter-book-cover" id="letterBookCover" type="button">
+            <span class="book-cover-small">A LITTLE SOMETHING FOR YOU</span>
+            <span class="book-cover-title">A letter for my bubu ♡</span>
+            <span class="book-cover-subtitle">written with love, just for you</span>
+            <span class="book-cover-open">Tap to open</span>
+          </button>
+
+          <div class="letter-book-inside hidden" id="letterBookInside">
+            <div class="letter-book-spread" id="letterBookSpread"></div>
+            <div class="letter-book-controls">
+              <button type="button" id="letterBookPrev" disabled>← Previous</button>
+              <span id="letterBookPageNumber">1 / 4</span>
+              <button type="button" id="letterBookNext">Next →</button>
+            </div>
+            <button class="letter-book-close" id="letterBookClose" type="button">
+              Close letter
+            </button>
+          </div>
+        </div>
+      `;
+
+      const cover = document.getElementById("letterBookCover");
+      const inside = document.getElementById("letterBookInside");
+      const spread = document.getElementById("letterBookSpread");
+      const previous = document.getElementById("letterBookPrev");
+      const next = document.getElementById("letterBookNext");
+      const pageNumber = document.getElementById("letterBookPageNumber");
+      const close = document.getElementById("letterBookClose");
+
+      let currentPage = 0;
+
+      function isMobileBook() {
+        return window.matchMedia("(max-width: 600px)").matches;
+      }
+
+      function pagesPerView() {
+        return isMobileBook() ? 1 : 2;
+      }
+
+      function renderBookPages() {
+        const perView = pagesPerView();
+        const visiblePages = pageImages.slice(currentPage, currentPage + perView);
+
+        spread.replaceChildren();
+
+        visiblePages.forEach((src, visibleIndex) => {
+          const page = document.createElement("div");
+          page.className = "handwritten-page";
+
+          const image = document.createElement("img");
+          image.src = src;
+          image.alt = `Handwritten letter page ${currentPage + visibleIndex + 1}`;
+          image.loading = "lazy";
+          image.onerror = () => {
+            page.classList.add("letter-page-error");
+            page.textContent = `Page ${currentPage + visibleIndex + 1} could not be loaded. Check that the image is uploaded to images/letter/ with the correct filename.`;
+          };
+
+          page.appendChild(image);
+          spread.appendChild(page);
+        });
+
+        const lastPage = Math.min(currentPage + perView, pageImages.length);
+        pageNumber.textContent = `${currentPage + 1}–${lastPage} / ${pageImages.length}`;
+        previous.disabled = currentPage === 0;
+        next.disabled = currentPage + perView >= pageImages.length;
+      }
+
+      cover.addEventListener("click", () => {
+        cover.classList.add("hidden");
+        inside.classList.remove("hidden");
+        currentPage = 0;
+        renderBookPages();
+      });
+
+      previous.addEventListener("click", () => {
+        currentPage = Math.max(0, currentPage - pagesPerView());
+        renderBookPages();
+      });
+
+      next.addEventListener("click", () => {
+        currentPage = Math.min(
+          pageImages.length - 1,
+          currentPage + pagesPerView()
+        );
+        renderBookPages();
+      });
+
+      close.addEventListener("click", () => {
+        inside.classList.add("hidden");
+        cover.classList.remove("hidden");
+        currentPage = 0;
+      });
+
+      window.addEventListener("resize", () => {
+        if (!inside.classList.contains("hidden")) {
+          const perView = pagesPerView();
+          currentPage = Math.floor(currentPage / perView) * perView;
+          renderBookPages();
+        }
+      });
+    }
   }
 
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      installBirthdayAdditions,
+      { once: true }
+    );
+  } else {
+    installBirthdayAdditions();
+  }
+})();
+    const pageImages = [
+      "./images/letter/letter-page-1.jpg",
+      "./images/letter/letter-page-2.jpg",
+      "./images/letter/letter-page-3.jpg",
+      "./images/letter/letter-page-4.jpg"
+    ];
+
+    let currentPage = 0;
+    let bookIsOpen = false;
+
+    const book = document.createElement("div");
+    book.id = "handwrittenBook";
+    book.className = "handwritten-book";
+
+    book.innerHTML = `
+      <div class="letter-book-cover" id="letterBookCover">
+        <div class="letter-book-cover-inner">
+          <div class="letter-book-decoration">♡</div>
+          <h2>A letter for my bubu</h2>
+          <p>Something I wrote just for you.</p>
+          <button type="button" id="openLetterBook">
+            Open your letter
+          </button>
+        </div>
+      </div>
+
+      <div class="letter-book-inside hidden" id="letterBookInside">
+        <div class="letter-book-pages" id="letterBookPageDisplay"></div>
+
+        <div class="letter-book-controls">
+          <button type="button" id="previousLetterPage">
+            ← Previous
+          </button>
+
+          <span id="letterPageNumber"></span>
+
+          <button type="button" id="nextLetterPage">
+            Next →
+          </button>
+        </div>
+
+        <button type="button" class="letter-book-close" id="closeLetterBook">
+          Close letter
+        </button>
+      </div>
+    `;
+
+    pagesContainer.appendChild(book);
+
+    // Remove the original placeholder text.
+    const oldSalutation = letterContent.querySelector(".salutation");
+    const oldParagraph = letterContent.querySelector("p");
+
+    if (oldSalutation) {
+      oldSalutation.remove();
+    }
+
+    if (
+      oldParagraph &&
+      oldParagraph.parentElement === letterContent
+    ) {
+      oldParagraph.remove();
+    }
+
+    const cover = document.getElementById("letterBookCover");
+    const inside = document.getElementById("letterBookInside");
+    const pageDisplay = document.getElementById("letterBookPageDisplay");
+
+    const previousButton = document.getElementById("previousLetterPage");
+    const nextButton = document.getElementById("nextLetterPage");
+    const pageNumber = document.getElementById("letterPageNumber");
+
+    // Show one page on mobile and two pages on larger screens.
+    function pagesPerView() {
+      return window.innerWidth <= 600 ? 1 : 2;
+    }
+
+    function renderLetterPages() {
+      const amount = pagesPerView();
+      const visiblePages = pageImages.slice(
+        currentPage,
+        currentPage + amount
+      );
+
+      pageDisplay.innerHTML = "";
+
+      visiblePages.forEach((imagePath, index) => {
+        const page = document.createElement("div");
+        page.className = "handwritten-letter-page";
+
+        const image = document.createElement("img");
+        image.src = imagePath;
+        image.alt = "Handwritten letter page " + (currentPage + index + 1);
+
+        image.onerror = function () {
+          page.innerHTML = `
+            <p class="letter-image-error">
+              This page couldn't be loaded.
+              Please check that the image is uploaded to
+              <strong>images/letter/</strong>.
+            </p>
+          `;
+        };
+
+        page.appendChild(image);
+        pageDisplay.appendChild(page);
+      });
+
+      const firstPage = currentPage + 1;
+      const lastPage = Math.min(
+        currentPage + amount,
+        pageImages.length
+      );
+
+      pageNumber.textContent =
+        firstPage === lastPage
+          ? `Page ${firstPage} of ${pageImages.length}`
+          : `Pages ${firstPage}–${lastPage} of ${pageImages.length}`;
+
+      previousButton.disabled = currentPage === 0;
+
+      nextButton.disabled =
+        currentPage + amount >= pageImages.length;
+    }
+
+    // Open the book.
+    document.getElementById("openLetterBook").addEventListener("click", () => {
+      bookIsOpen = true;
+      cover.classList.add("hidden");
+      inside.classList.remove("hidden");
+
+      currentPage = 0;
+      renderLetterPages();
+    });
+
+    // Previous pages.
+    previousButton.addEventListener("click", () => {
+      if (!bookIsOpen) return;
+
+      currentPage = Math.max(
+        0,
+        currentPage - pagesPerView()
+      );
+
+      renderLetterPages();
+    });
+
+    // Next pages.
+    nextButton.addEventListener("click", () => {
+      if (!bookIsOpen) return;
+
+      currentPage = Math.min(
+        pageImages.length - 1,
+        currentPage + pagesPerView()
+      );
+
+      renderLetterPages();
+    });
+
+    // Close the letter and return to its cover.
+    document.getElementById("closeLetterBook").addEventListener("click", () => {
+      bookIsOpen = false;
+      inside.classList.add("hidden");
+      cover.classList.remove("hidden");
+      currentPage = 0;
+    });
+
+    // Re-render if the screen changes between mobile and desktop.
+    window.addEventListener("resize", () => {
+      if (bookIsOpen) {
+        renderLetterPages();
+      }
+    });
+    }
+  }
+
+  // Install everything once the page is ready.
   if (document.readyState === "loading") {
     document.addEventListener(
       "DOMContentLoaded",
